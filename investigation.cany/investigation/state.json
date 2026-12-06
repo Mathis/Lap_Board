@@ -1,0 +1,31 @@
+{
+  "revision": 53,
+  "brief": null,
+  "plan": [
+    {
+      "title": "Add tyre wear to every car (tyres wear a bit each lap)",
+      "status": "done"
+    },
+    {
+      "title": "Add the tyre change: in the pit lane and by button",
+      "status": "done"
+    },
+    {
+      "title": "Add a slider for how fast tyres wear",
+      "status": "done"
+    },
+    {
+      "title": "Show tyres on the race screen and a new Tyres page",
+      "status": "done"
+    },
+    {
+      "title": "Build, take a picture and check it",
+      "status": "done",
+      "why": "Built and pictured from a side copy because the app was open; official check runs after the turn"
+    }
+  ],
+  "hypotheses": [],
+  "findings": [],
+  "handoff": "Latest change: own announcements played by hand, on the Announcements page.\n\n- sound.rs: CustomCue {title, text, tone} and SoundSettings.custom (max CUSTOM_MAX = 30), saved in sound.txt as \"custom\\ttitle\\ttext\\ttone\". The settings now have parse() and to_text() (load/save use them).\n- announce_page.rs: below the event list (always visible, its own scroll box) is the \"MY OWN ANNOUNCEMENTS\" section: name, text, \"with signal tone\", ▶ Play, delete, \"+ New announcement\".\n  - Playing always works, even with sounds off (tone via Cue::Test, voice via speak) and is logged. Nothing plays by itself.\n  - \"Reset all to standard\" keeps the own announcements.\n- The event list is shorter (about 6 rows visible, it scrolls).\n- Test aid: --announce --own-announce. 58 tests pass; rebuild_check passed. Not heard on a real speaker.\n\nEarlier: driver profile pictures, new board blocks, own logo and background.\n\nNOT DONE: the earlier refuelling request (consumption differs per driver, cars refuel at different speeds).\n\nTraps:\n- If the app is running, build with --target-dir target/side.\n- \"＋\" is not in the UI font; use \"+\".\n- Use the Edit tool for source edits.",
+  "updated": "2026-12-06T19:07:42Z"
+}

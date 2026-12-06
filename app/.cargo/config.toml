@@ -1,0 +1,11 @@
+# Build setup for the GNU Rust toolchain (no Visual Studio on this machine).
+# - The bundled GNU dlltool needs an assembler that isn't shipped, so we use
+#   llvm-dlltool (a copy of the toolchain's llvm-ar, from the llvm-tools component).
+# - Import libraries made by llvm-dlltool crash at startup when linked with GNU ld,
+#   so link with the bundled rust-lld instead.
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld"
+rustflags = [
+    "-C", "dlltool=C:/Users/mathi/.rustup/toolchains/stable-x86_64-pc-windows-gnu/lib/rustlib/x86_64-pc-windows-gnu/bin/llvm-dlltool.exe",
+    "-C", "linker-flavor=ld.lld",
+]

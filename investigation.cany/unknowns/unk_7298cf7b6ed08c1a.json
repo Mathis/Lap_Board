@@ -1,0 +1,14 @@
+{
+  "id": "unk_7298cf7b6ed08c1a",
+  "revision": 1,
+  "question": "Does the person's track report cars in the pit lane (pit lane adapter), so stop & go penalties can be checked automatically?",
+  "severity": "medium",
+  "domain": "hardware",
+  "status": "open",
+  "probes": [
+    "Person connects, drives into the pit lane and checks if the board shows PIT",
+    "Check the 'Track reports: pit lane' line on the Session page"
+  ],
+  "evidence_for": [],
+  "evidence_against": []
+}

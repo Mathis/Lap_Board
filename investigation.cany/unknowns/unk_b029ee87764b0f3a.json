@@ -1,0 +1,17 @@
+{
+  "id": "unk_b029ee87764b0f3a",
+  "revision": 3,
+  "question": "Does the app's Bluetooth/USB link actually talk to the person's own Control Unit (AppConnect firmware version, write mode, notification format)?",
+  "severity": "high",
+  "domain": "hardware",
+  "status": "open",
+  "probes": [
+    "Person connects the app to their track via Bluetooth and drives a few laps",
+    "Check the event log in the app for checksum errors or 'track does not answer'"
+  ],
+  "evidence_for": [
+    "person answer 2026-11-03: AppConnect advertises 'Control_Unit', service 39df7777…, write 39df8888…, notify 39df9999…, poll '?', notifications lack the leading char and end with '$', address 0–7, commands 0/T/J/=; timestamp unit unverified (likely ms)"
+  ],
+  "evidence_against": [],
+  "resolution": "Protocol details confirmed by the person and match the implementation. Still not tried on real hardware; the timestamp unit (assumed ms) is now checked live by the app's Track data page, which compares track timestamps with the PC clock and saves a CSV log for verification."
+}

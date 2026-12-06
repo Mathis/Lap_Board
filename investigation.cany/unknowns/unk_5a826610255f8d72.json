@@ -1,0 +1,14 @@
+{
+  "id": "unk_5a826610255f8d72",
+  "revision": 1,
+  "question": "How much slower should rain make a real car? The app lowers the car's engine power on the Control Unit to the slider's percent (by default slicks in rain 60 %, rain tyres 80 %, rain tyres on a dry track 90 %).",
+  "severity": "low",
+  "domain": "weather",
+  "status": "open",
+  "probes": [
+    "Person presses 'Rain now' on the real track and says whether the slowdown feels right",
+    "Adjust the defaults if they want it stronger or weaker"
+  ],
+  "evidence_for": [],
+  "evidence_against": []
+}

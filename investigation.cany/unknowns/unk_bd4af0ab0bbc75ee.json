@@ -1,0 +1,15 @@
+{
+  "id": "unk_bd4af0ab0bbc75ee",
+  "revision": 3,
+  "question": "How should worn tyres affect a real car on the Carrera Digital 132 track? (The track has no tyre model; the only lever is lowering the car's engine power over the Control Unit.)",
+  "severity": "medium",
+  "domain": "tyres",
+  "status": "open",
+  "probes": [
+    "Ask the person whether worn tyres should slow the real car down",
+    "Drive on the real track with the option on and see if the drop feels right"
+  ],
+  "evidence_for": [],
+  "evidence_against": [],
+  "resolution": "Still needs a real-track test. The person reported that cars with worn tyres did not get slower with the old 1-4 step drop. Now the drop is gradual below 50 % tyre, down to an adjustable share of the car's power when worn out (default 50 %, 8 of 15; slider 20-100 %). Each change sends only the speed word and is logged. If the cars still don't slow at a low setting, the speed J command itself is the suspect (unk_066d5509d37683aa)."
+}

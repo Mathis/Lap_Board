@@ -1,0 +1,14 @@
+{
+  "id": "unk_69ce5fbfcbdc374c",
+  "revision": 1,
+  "question": "Does the automatic Bluetooth reconnect find the person's Control Unit again after the connection drops (does Windows let go of the old connection so the adapter advertises again)?",
+  "severity": "medium",
+  "domain": "hardware",
+  "status": "open",
+  "probes": [
+    "With the app connected, switch the Control Unit off for 30 s and on again; the header should count down, say it is reconnecting and become connected without a click",
+    "If it does not, save the log on the Data page"
+  ],
+  "evidence_for": [],
+  "evidence_against": []
+}

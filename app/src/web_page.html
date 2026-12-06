@@ -1,0 +1,344 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101218">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lap Board</title>
+<style>
+  :root { --bg:#101218; --panel:#181b24; --row:#1e222d; --row2:#1b1e28; --text:#e8ecf4; --dim:#8c94a6;
+          --gold:#ffc400; --silver:#c4cad6; --bronze:#cd7f32; --purple:#be6eff; --good:#46d278; --bad:#eb4646; --blue:#4696ff; --orange:#ff8c28; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:linear-gradient(180deg,#1c2030,#14171f); padding:10px 14px 0; border-bottom:2px solid #2a2f3e; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .flag { width:30px; height:24px; border-radius:6px; background:var(--gold);
+          background-image:repeating-conic-gradient(#111 0 25%, #fff 0 50%); background-size:10px 10px; border:3px solid var(--gold); }
+  .brand b { font-size:17px; letter-spacing:1px; }
+  .live { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:12px; color:var(--bad); font-weight:600; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--bad); animation:blink 1.2s infinite; }
+  .dot.off { background:#555; animation:none; }
+  @keyframes blink { 50% { opacity:.25; } }
+  #title { font-size:19px; font-weight:700; margin:8px 0 2px; }
+  #sub { font-size:13px; color:var(--dim); min-height:16px; }
+  nav { display:flex; gap:2px; margin-top:8px; }
+  nav button { flex:1; background:none; border:none; color:var(--dim); font-size:15px; padding:10px 2px; border-bottom:3px solid transparent; }
+  nav button.on { color:var(--text); border-bottom-color:var(--gold); font-weight:600; }
+  main { padding:12px; max-width:860px; margin:0 auto; }
+  .card { background:var(--panel); border:1px solid #262b39; border-radius:12px; padding:12px; margin-bottom:12px; }
+  .head { font-size:12px; color:var(--dim); font-weight:700; letter-spacing:.5px; margin-bottom:8px; }
+  .bar { height:22px; border-radius:11px; background:#232836; position:relative; overflow:hidden; margin-bottom:10px; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,#ffd75a,#ffb400); border-radius:11px; }
+  .bar span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; text-shadow:0 1px 2px #000; }
+  .fast { background:linear-gradient(90deg,#5c308c,#281640); border:1px solid #6b4396; border-radius:10px; padding:8px 12px; display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .fast .t { margin-left:auto; font-family:ui-monospace,Consolas,monospace; font-size:20px; color:var(--purple); font-weight:700; }
+  .row { display:flex; align-items:center; gap:10px; background:var(--row); border-radius:10px; padding:8px 10px 8px 0; margin-bottom:6px; position:relative; overflow:hidden; }
+  .row:nth-child(even) { background:var(--row2); }
+  .row.me { outline:2px solid var(--blue); }
+  .row.lead { outline:1px solid #8a6d10; }
+  .stripe { width:7px; align-self:stretch; }
+  .pos { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; flex:none; }
+  .p1 { background:var(--gold); color:#2a2000; } .p2 { background:var(--silver); color:#222; } .p3 { background:var(--bronze); color:#221100; }
+  .px { background:none; color:var(--text); }
+  .who { flex:1; min-width:0; }
+  .who b { display:block; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .who small { color:var(--dim); font-size:12px; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; border-radius:4px; padding:1px 5px; margin-left:4px; color:#000; background:var(--gold); }
+  .nums { display:grid; grid-template-columns: 34px 70px 70px; gap:6px; text-align:right; font-family:ui-monospace,Consolas,monospace; }
+  .nums div small { display:block; font-family:inherit; color:var(--dim); font-size:10px; }
+  .gap { color:var(--dim); font-size:12px; text-align:right; min-width:58px; font-family:ui-monospace,Consolas,monospace; }
+  .purple { color:var(--purple); } .green { color:var(--good); } .red { color:var(--bad); }
+  .ticker div { padding:5px 0; border-bottom:1px solid #232733; font-size:14px; color:var(--dim); }
+  .ticker div:first-child { color:var(--text); font-weight:600; }
+  .drv { display:flex; align-items:center; gap:10px; padding:10px; border-radius:10px; background:var(--row); margin-bottom:6px; cursor:pointer; }
+  .drv .best { margin-left:auto; font-family:ui-monospace,Consolas,monospace; font-size:17px; }
+  .big { font-size:34px; font-weight:800; font-family:ui-monospace,Consolas,monospace; color:var(--purple); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
+  .tile { background:var(--row); border-radius:10px; padding:8px 10px; }
+  .tile small { color:var(--dim); font-size:11px; display:block; } .tile b { font-size:20px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { padding:5px 4px; text-align:left; } th { color:var(--dim); font-size:11px; font-weight:600; }
+  tr:nth-child(even) td { background:#1b1e28; }
+  .mono { font-family:ui-monospace,Consolas,monospace; }
+  .back { background:#2a2f3d; color:var(--text); border:none; border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:14px; }
+  .muted { color:var(--dim); font-size:14px; }
+  svg { width:100%; height:150px; display:block; }
+  .hidden { display:none; }
+  /* ---- my cockpit */
+  .pick { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+  .pick button { display:flex; align-items:center; gap:10px; background:var(--row); color:var(--text); border:none; border-radius:12px; padding:14px 12px; font-size:18px; font-weight:700; text-align:left; }
+  .pick .n { width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#000; font-weight:800; flex:none; }
+  .cock { border-radius:16px; padding:14px; background:linear-gradient(160deg,#20263a,#171a23); border:1px solid #2c3245; margin-bottom:12px; transition:box-shadow .3s; }
+  .cock.flash-good { box-shadow:0 0 0 3px var(--good), 0 0 30px #46d27866; }
+  .cock.flash-purple { box-shadow:0 0 0 3px var(--purple), 0 0 30px #be6eff66; }
+  .cock.flash-lap { box-shadow:0 0 0 3px #ffffff88; }
+  .me-top { display:flex; align-items:center; gap:12px; }
+  .me-top .n { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:#000; flex:none; }
+  .me-top .nm { font-size:24px; font-weight:800; line-height:1.1; }
+  .me-top .car { color:var(--dim); font-size:14px; }
+  .change { margin-left:auto; background:#2a2f3d; color:var(--dim); border:none; border-radius:8px; padding:6px 10px; font-size:13px; }
+  .posbig { display:flex; align-items:baseline; gap:8px; margin:12px 0 4px; }
+  .posbig b { font-size:84px; line-height:.9; font-weight:900; }
+  .posbig span { color:var(--dim); font-size:20px; }
+  .status { border-radius:10px; padding:10px 12px; font-weight:700; font-size:17px; margin:10px 0; text-align:center; }
+  .st-warn { background:#4a3a08; color:#ffd54a; } .st-bad { background:#4a1616; color:#ff8a8a; animation:blink 1s infinite; }
+  .st-info { background:#13304f; color:#9fcbff; } .st-good { background:#143d26; color:#8ff0b5; }
+  .meters { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .meter { background:var(--row); border-radius:12px; padding:10px; }
+  .meter small { color:var(--dim); font-size:12px; display:block; margin-bottom:6px; }
+  .meter .track { height:14px; background:#2a2f3c; border-radius:7px; overflow:hidden; }
+  .meter .fill { height:100%; border-radius:7px; }
+  .meter b { display:block; font-size:22px; margin-top:6px; }
+  .times { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px; }
+  .times .tile b { font-family:ui-monospace,Consolas,monospace; font-size:22px; }
+  .gaps { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .gaps .tile b { font-size:17px; font-family:ui-monospace,Consolas,monospace; }
+  .laps td { font-size:15px; }
+  @media (max-width: 440px) {
+    .nums { grid-template-columns: 26px 56px 56px; font-size:13px; gap:4px; }
+    .gap { min-width:42px; font-size:11px; }
+    .who b { font-size:15px; }
+    .pos { width:28px; height:28px; font-size:14px; }
+    main { padding:8px; }
+    .times .tile b { font-size:18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="flag"></div><b>LAP BOARD</b>
+    <div class="live"><div class="dot" id="dot"></div><span id="livetxt">{{LIVE}}</span><a href="/admin" style="margin-left:10px;color:#8c94a6;text-decoration:none;font-size:18px" title="Admin">⚙</a></div></div>
+  <div id="title">–</div>
+  <div id="sub"></div>
+  <nav>
+    <button id="t-me" class="on" onclick="show('me')">{{Me}}</button>
+    <button id="t-live" onclick="show('live')">{{Live}}</button>
+    <button id="t-drivers" onclick="show('drivers')">{{Drivers}}</button>
+    <button id="t-races" onclick="show('races')">{{Races}}</button>
+  </nav>
+</header>
+<main>
+  <section id="s-me"></section>
+  <section id="s-live" class="hidden">
+    <div class="bar" id="bar"><i id="barfill" style="width:0"></i><span id="bartxt"></span></div>
+    <div id="fast"></div>
+    <div id="rows"></div>
+    <div class="card ticker"><div class="head">{{LIVE TICKER}}</div><div id="ticker"></div></div>
+  </section>
+  <section id="s-drivers" class="hidden"></section>
+  <section id="s-races" class="hidden"></section>
+</main>
+<script>
+const L = { laps:"{{LAPS}}", last:"{{LAST LAP}}", best:"{{BEST LAP}}", gap:"{{GAP}}", pit:"{{PIT}}", fastest:"{{FASTEST LAP}}",
+  noCars:"{{Waiting for cars…}}", offline:"{{No connection to the app}}",
+  sessions:"{{SESSIONS}}", races:"{{RACES}}", wins:"{{WINS}}", podiums:"{{PODIUMS}}", lapsDriven:"{{LAPS DRIVEN}}",
+  racesWord:"{{races}}", winsWord:"{{wins}}", lapsWord:"{{laps}}",
+  bestEver:"{{Best lap ever}}", avg:"{{AVERAGE}}", pos:"{{POS}}", date:"{{WHEN}}",
+  results:"{{Last results}}", thisSession:"{{Lap times this session}}", back:"{{← All drivers}}", noData:"{{No sessions saved yet.}}",
+  tyres:"{{TYRES}}", fuel:"{{Fuel}}", out:"{{OUT}}",
+  whoAreYou:"{{Who are you? Tap your name.}}", notOnTrack:"{{Your car is not on the track yet. As soon as it crosses the line, your data shows up here.}}",
+  change:"{{Change}}", of:"{{of}}", ahead:"{{Ahead of you}}", behind:"{{Behind you}}", leading:"{{You are leading!}}", nobodyBehind:"{{Nobody behind you}}",
+  fuelLow:"{{Fuel low – box soon!}}", fuelEmpty:"{{Tank almost empty – box now!}}", tyresLow:"{{Tyres worn – box soon!}}", tyresGone:"{{Tyres worn out – box now!}}",
+  inPit:"{{In the pit lane}}", waitStop:"{{Stop & go: wait}}", tyreChange:"{{Tyre change:}}", finished:"{{Finished!}}", knockedOut:"{{Knocked out}}",
+  lapsToGo:"{{laps to go}}", timeLeft:"{{left}}", lap:"{{Lap}}", time:"{{Time}}", delta:"{{To best}}", myLaps:"{{My laps}}",
+  pitStops:"{{Pit stops}}", lastLap:"{{Last lap!}}", penalty:"{{Penalty}}", noLaps:"{{No laps yet}}", sc:"{{SAFETY CAR – no overtaking!}}" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmt(ms){ if(ms==null) return '–'; const m=Math.floor(ms/60000), s=Math.floor(ms/1000)%60, t=String(ms%1000).padStart(3,'0'); return m>0 ? m+':'+String(s).padStart(2,'0')+'.'+t : s+'.'+t; }
+function mmss(s){ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+// Who am I: controller number (from the link ?car=2 or chosen here), remembered on this phone.
+const q = new URLSearchParams(location.search);
+let meNum = q.get('car') ? Number(q.get('car')) : Number(localStorage.getItem('lapboard-car') || 0);
+if (q.get('car')) localStorage.setItem('lapboard-car', meNum);
+let live = null, stats = null, tab = 'me', openDriver = null, lastLapsSeen = null;
+function show(t){ tab=t; for (const x of ['me','live','drivers','races']) { $('s-'+x).classList.toggle('hidden', x!==t); $('t-'+x).classList.toggle('on', x===t); } openDriver=null; render(); }
+function pickMe(n){ meNum = n; localStorage.setItem('lapboard-car', n); lastLapsSeen = null; render(); }
+function medal(p){ return p<=3 ? 'pos p'+p : 'pos px'; }
+function myRow(){ return live && (live.rows||[]).find(r=>r.num===meNum); }
+function myName(){ const r = myRow(); return r ? r.driver : null; }
+
+// ---------------------------------------------------------------- my cockpit
+function renderMe(){
+  const box = $('s-me');
+  const rows = (live && live.rows) || [];
+  const r = myRow();
+  if (!meNum || (!r && rows.length)) {
+    box.innerHTML = `<div class="card"><div class="head">${esc(L.whoAreYou)}</div><div class="pick">` +
+      (rows.length ? rows.slice().sort((a,b)=>a.num-b.num).map(x=>`<button onclick="pickMe(${x.num})"><div class="n" style="background:${x.color}">${x.num}</div>${esc(x.driver)}</button>`).join('')
+                   : `<div class="muted">${esc(L.noCars)}</div>`) + `</div></div>`;
+    return;
+  }
+  if (!r) { box.innerHTML = `<div class="card muted">${esc(L.notOnTrack)}</div><button class="change" onclick="pickMe(0)">${esc(L.change)}</button>`; return; }
+  const n = rows.length;
+  const posCol = r.pos===1 ? 'var(--gold)' : r.pos===2 ? 'var(--silver)' : r.pos===3 ? 'var(--bronze)' : 'var(--text)';
+  // what matters right now
+  const st = [];
+  if (live.safety_car) st.push(['st-warn', '⚠ ' + L.sc]);
+  if (r.out) st.push(['st-bad', L.knockedOut]);
+  else if (r.finished) st.push(['st-good', '🏁 ' + L.finished]);
+  if (r.stop_go_wait != null) st.push(['st-bad', `⏱ ${L.waitStop} ${r.stop_go_wait} s`]);
+  if (r.tyre_change_wait != null) st.push(['st-info', `🔧 ${L.tyreChange} ${r.tyre_change_wait} s`]);
+  else if (r.pit) st.push(['st-info', L.inPit]);
+  const fuelPct = Math.round((r.fuel||0) / 15 * 100);
+  if (!r.finished && !r.out) {
+    if (fuelPct <= 15) st.push(['st-bad', '⛽ ' + L.fuelEmpty]); else if (fuelPct <= 30) st.push(['st-warn', '⛽ ' + L.fuelLow]);
+    if (r.tyre != null) { if (r.tyre <= 5) st.push(['st-bad', L.tyresGone]); else if (r.tyre < 25) st.push(['st-warn', L.tyresLow]); }
+    if (live.flag) st.push(['st-warn', '🏁 ' + L.lastLap]);
+  }
+  if (r.penalty) st.push(['st-warn', L.penalty + ': ' + r.penalty]);
+  const fuelCol = fuelPct <= 15 ? 'var(--bad)' : fuelPct <= 30 ? 'var(--orange)' : 'var(--good)';
+  const tyreCol = r.tyre == null ? '' : r.tyre < 10 ? 'var(--bad)' : r.tyre < 25 ? 'var(--orange)' : r.tyre < 50 ? 'var(--gold)' : 'var(--good)';
+  let race = '';
+  if (live.laps_target) race = `${r.laps} / ${live.laps_target} ${L.lapsWord}  ·  ${Math.max(0, live.laps_target - r.laps)} ${L.lapsToGo}`;
+  else if (live.time_left != null) race = `${r.laps} ${L.lapsWord}  ·  ${mmss(live.time_left)} ${L.timeLeft}`;
+  else race = `${r.laps} ${L.lapsWord}`;
+  const laps = (r.laps_list||[]);
+  const best = r.best;
+  const recent = laps.map((t,k)=>({k:k+1,t})).slice(-10).reverse();
+  box.innerHTML = `
+  <div class="cock" id="cock">
+    <div class="me-top"><div class="n" style="background:${r.color}">${r.num}</div>
+      <div><div class="nm">${esc(r.driver)}</div><div class="car">${esc(r.car||'')}</div></div>
+      <button class="change" onclick="pickMe(0)">${esc(L.change)}</button></div>
+    <div class="posbig"><b style="color:${posCol}">P${r.pos}</b><span>${esc(L.of)} ${n}</span></div>
+    <div class="muted">${esc(race)}</div>
+    ${st.map(s=>`<div class="status ${s[0]}">${esc(s[1])}</div>`).join('')}
+    <div class="times">
+      <div class="tile"><small>${esc(L.last)}</small><b class="${r.last_best ? (r.fastest?'purple':'green') : ''}">${fmt(r.last)}</b></div>
+      <div class="tile"><small>${esc(L.best)}</small><b class="${r.fastest?'purple':''}">${fmt(r.best)}</b></div>
+      <div class="tile"><small>${esc(L.gap)}</small><b style="font-size:16px">${esc(r.gap)}</b></div>
+    </div>
+    <div class="gaps">
+      <div class="tile"><small>▲ ${esc(L.ahead)}</small><b>${r.ahead ? esc(r.ahead.driver)+'<br><span class="red">'+esc(r.ahead.gap)+'</span>' : '<span class="green">'+esc(L.leading)+'</span>'}</b></div>
+      <div class="tile"><small>▼ ${esc(L.behind)}</small><b>${r.behind ? esc(r.behind.driver)+'<br><span class="green">'+esc(r.behind.gap)+'</span>' : '<span class="muted">'+esc(L.nobodyBehind)+'</span>'}</b></div>
+    </div>
+    <div class="meters">
+      <div class="meter"><small>⛽ ${esc(L.fuel)}</small><div class="track"><div class="fill" style="width:${fuelPct}%;background:${fuelCol}"></div></div><b style="color:${fuelCol}">${fuelPct} %</b></div>
+      ${r.tyre != null ? `<div class="meter"><small>◎ ${esc(L.tyres)} · ${esc(r.tyre_kind||'')}</small><div class="track"><div class="fill" style="width:${Math.round(r.tyre)}%;background:${tyreCol}"></div></div><b style="color:${tyreCol}">${Math.round(r.tyre)} %</b></div>`
+                       : `<div class="meter"><small>🔧 ${esc(L.pitStops)}</small><b>${r.pit_stops}</b></div>`}
+    </div>
+    ${r.stops_needed != null ? `<div class="tile" style="margin-top:8px"><small>🔧 ${esc(L.pitStops)}</small><b class="${r.pit_stops>=r.stops_needed?'green':''}">${r.pit_stops} / ${r.stops_needed}</b></div>` : ''}
+  </div>
+  <div class="card"><div class="head">${esc(L.myLaps)}</div>
+    ${recent.length ? `<table class="laps"><tr><th>${esc(L.lap)}</th><th>${esc(L.time)}</th><th>${esc(L.delta)}</th></tr>
+      ${recent.map(x=>`<tr><td>${x.k}</td><td class="mono ${x.t===best?(r.fastest?'purple':'green'):''}">${fmt(x.t)}</td>
+        <td class="mono ${x.t===best?'green':'muted'}">${x.t===best?'★':'+'+((x.t-best)/1000).toFixed(3)}</td></tr>`).join('')}</table>`
+      : `<div class="muted">${esc(L.noLaps)}</div>`}
+    ${chart(laps, r.color)}
+  </div>`;
+  // a short glow (and buzz) when a new lap is in
+  if (lastLapsSeen !== null && laps.length > lastLapsSeen) {
+    const c = $('cock');
+    const cls = r.last_best ? (r.fastest ? 'flash-purple' : 'flash-good') : 'flash-lap';
+    c.classList.add(cls); setTimeout(()=>c.classList.remove(cls), 1200);
+    if (navigator.vibrate) navigator.vibrate(r.last_best ? [60,40,60] : 50);
+  }
+  lastLapsSeen = laps.length;
+}
+
+// ---------------------------------------------------------------- everybody
+function renderLive(){
+  if(!live){ return; }
+  $('barfill').style.width = Math.round((live.progress||0)*100)+'%';
+  $('bartxt').textContent = live.progress_text || '';
+  $('bar').classList.toggle('hidden', !live.progress_text);
+  $('fast').innerHTML = (live.safety_car ? `<div class="status st-warn" style="font-size:20px">⚠ ${esc(L.sc)}</div>` : '') + (live.fastest ? `<div class="fast">⏱ <div><small style="color:#d9b8ff">${esc(L.fastest)}</small><br><b>${esc(live.fastest.driver)}</b></div><div class="t">${fmt(live.fastest.ms)}</div></div>` : '');
+  const rows = live.rows || [];
+  $('rows').innerHTML = rows.length ? rows.map(r=>`
+    <div class="row ${r.num===meNum?'me':''} ${r.pos===1?'lead':''}">
+      <div class="stripe" style="background:${r.color}"></div>
+      <div class="${medal(r.pos)}">${r.pos}</div>
+      <div class="who"><b style="${r.out?'color:#777':''}">${esc(r.driver)}${r.pit?`<span class="tag">${esc(L.pit)}</span>`:''}${r.penalty?`<span class="tag" style="background:#ffb020">${esc(r.penalty)}</span>`:''}</b>
+        <small>${esc(r.car||'')}${r.tyre!=null?`  ·  ${esc(L.tyres)} ${Math.round(r.tyre)} %`:''}</small></div>
+      <div class="nums"><div><small>${esc(L.laps)}</small>${r.laps}</div>
+        <div><small>${esc(L.last)}</small><span class="${r.last_best?'green':''}">${fmt(r.last)}</span></div>
+        <div><small>${esc(L.best)}</small><span class="${r.fastest?'purple':''}">${fmt(r.best)}</span></div></div>
+      <div class="gap">${esc(r.gap)}</div>
+    </div>`).join('') : `<div class="card muted">${esc(L.noCars)}</div>`;
+  $('ticker').innerHTML = (live.ticker||[]).map(t=>`<div>${esc(t)}</div>`).join('') || '<div class="muted">–</div>';
+}
+
+function chart(laps, color){
+  if (laps.length < 2) return '';
+  const lo = Math.min(...laps), sorted=[...laps].sort((a,b)=>a-b), med = sorted[Math.floor(sorted.length/2)];
+  const hi = Math.max(lo+100, Math.min(Math.max(...laps), med*1.35));
+  const pts = laps.map((v,i)=>`${(i/(laps.length-1)*290+5).toFixed(1)},${(10+ (Math.min(v,hi)-lo)/(hi-lo)*120).toFixed(1)}`).join(' ');
+  return `<div class="head" style="margin-top:10px">${esc(L.thisSession)}</div><svg viewBox="0 0 300 140" preserveAspectRatio="none">
+    <polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}"/></svg>`;
+}
+
+function renderDrivers(){
+  const box = $('s-drivers');
+  if (!stats || !stats.drivers || !stats.drivers.length){ box.innerHTML = `<div class="card muted">${esc(L.noData)}</div>`; return; }
+  if (openDriver){ box.innerHTML = driverPage(openDriver); return; }
+  const me = myName();
+  const list = [...stats.drivers].sort((a,b)=> (a.name===me?-1:b.name===me?1:0));
+  box.innerHTML = list.map((d,k)=>`
+    <div class="drv" onclick="openDriver=stats.drivers[${stats.drivers.indexOf(d)}].name;render()" style="${d.name===me?'outline:2px solid var(--blue)':''}">
+      <div class="stripe" style="background:${d.color};width:6px;height:36px;border-radius:3px"></div>
+      <div><b>${esc(d.name)}</b><br><small class="muted">${d.races} ${esc(L.racesWord)}  ·  ${d.wins} ${esc(L.winsWord)}</small></div>
+      <div class="best">${fmt(d.best)}</div>
+    </div>`).join('');
+}
+
+function driverPage(name){
+  const d = stats.drivers.find(x=>x.name===name); if(!d) return '';
+  const res = [];
+  for (const s of stats.sessions||[]) for (const e of s.entries) if (e.driver===name) res.push({s, e});
+  const nowRow = live && (live.rows||[]).find(r=>r.driver===name);
+  return `<button class="back" onclick="openDriver=null;render()">${esc(L.back)}</button>
+  <div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="background:${d.color};width:8px;height:40px;border-radius:4px"></div>
+    <div><div style="font-size:24px;font-weight:800">${esc(d.name)}</div><small class="muted">${esc(d.best_with||'')}</small></div></div>
+    <div class="head" style="margin-top:12px">${esc(L.bestEver)}</div><div class="big">${fmt(d.best)}</div><small class="muted">${esc(d.best_when||'')}</small>
+    <div class="grid" style="margin-top:12px">
+      <div class="tile"><small>${esc(L.sessions)}</small><b>${d.sessions}</b></div>
+      <div class="tile"><small>${esc(L.races)}</small><b>${d.races}</b></div>
+      <div class="tile"><small>${esc(L.wins)}</small><b style="color:var(--gold)">${d.wins}</b></div>
+      <div class="tile"><small>${esc(L.podiums)}</small><b>${d.podiums}</b></div>
+      <div class="tile"><small>${esc(L.lapsDriven)}</small><b>${d.laps}</b></div>
+    </div>
+    ${nowRow ? chart(nowRow.laps_list||[], d.color) : ''}
+  </div>
+  <div class="card"><div class="head">${esc(L.results)}</div>
+    <table><tr><th>${esc(L.date)}</th><th></th><th>${esc(L.pos)}</th><th>${esc(L.best)}</th><th>${esc(L.avg)}</th></tr>
+    ${res.slice(0,15).map(({s,e})=>`<tr><td>${esc(s.date)}</td><td>${esc(s.kind)}${s.track?'<br><small class="muted">'+esc(s.track)+'</small>':''}</td>
+      <td><b>${e.dsq?'DSQ':e.pos}</b>/${s.entries.length}</td><td class="mono">${fmt(e.best)}</td><td class="mono">${fmt(e.avg)}</td></tr>`).join('')}
+    </table></div>`;
+}
+
+function renderRaces(){
+  const box = $('s-races');
+  if (!stats || !(stats.sessions||[]).length){ box.innerHTML = `<div class="card muted">${esc(L.noData)}</div>`; return; }
+  const me = myName();
+  box.innerHTML = stats.sessions.map(s=>`<div class="card">
+    <div style="display:flex;gap:8px;align-items:baseline"><b>${esc(s.kind)}</b><span class="muted">${esc(s.date)}</span>
+      <span style="margin-left:auto;color:#28c8c8;font-size:13px">${esc(s.track||'')}${s.rain?' ☔':''}</span></div>
+    <table style="margin-top:6px">${s.entries.map(e=>`<tr style="${e.driver===me?'outline:2px solid var(--blue)':''}">
+      <td style="width:28px"><b>${e.dsq?'DSQ':e.pos}</b></td>
+      <td><span style="display:inline-block;width:5px;height:14px;background:${e.color};border-radius:2px;margin-right:6px;vertical-align:middle"></span>${esc(e.driver)}<br><small class="muted">${esc(e.car||'')}</small></td>
+      <td class="mono">${e.laps}</td><td class="mono">${fmt(e.best)}</td><td class="mono muted">${esc(e.gap||'')}</td></tr>`).join('')}</table></div>`).join('');
+}
+
+function render(){
+  if (live) { $('title').textContent = live.title || '–'; $('sub').textContent = [live.track, live.weather].filter(Boolean).join('  ·  '); }
+  if(tab==='me') renderMe(); else if(tab==='live') renderLive(); else if(tab==='drivers') renderDrivers(); else renderRaces();
+}
+
+let failed = 0;
+async function pollLive(){
+  try { const r = await fetch('/api/live', {cache:'no-store'}); live = await r.json(); failed = 0; $('dot').classList.remove('off'); $('livetxt').textContent='{{LIVE}}';
+        if(tab==='me' || tab==='live' || (tab==='drivers' && openDriver)) render(); else render(); }
+  catch(e){ if(++failed>2){ $('dot').classList.add('off'); $('livetxt').textContent = L.offline; } }
+}
+async function pollStats(){
+  try { const r = await fetch('/api/stats', {cache:'no-store'}); stats = await r.json(); if(tab==='drivers' || tab==='races') render(); } catch(e){}
+}
+// open a tab straight from the address, e.g. …/#live
+const startTab = location.hash.slice(1);
+if (['me','live','drivers','races'].includes(startTab)) show(startTab); else show('me');
+pollLive(); pollStats();
+setInterval(pollLive, 1000); setInterval(pollStats, 10000);
+</script>
+</body>
+</html>

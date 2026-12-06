@@ -1,0 +1,14 @@
+{
+  "id": "1793718543918-12612-0",
+  "kind": "question",
+  "title": "What do you mean by the \"two-screen version\"?",
+  "detail": "I didn't offer a two-screen version earlier, so I want to build the right thing.",
+  "choices": [
+    "A second window for a TV/monitor that shows only the big race board for spectators, while the first window stays for con",
+    "Split the main window into two halves side by side (race board + driver/car details)",
+    "Two players' views next to each other"
+  ],
+  "allow_text": true,
+  "action": null,
+  "created_ms": 1793718543918
+}

@@ -1,0 +1,16 @@
+{
+  "id": "unk_a56d10a4d2b36127",
+  "revision": 2,
+  "question": "Does the person connect with the AppConnect Bluetooth adapter or a USB/PC cable?",
+  "severity": "medium",
+  "domain": "hardware",
+  "status": "resolved",
+  "probes": [
+    "Ask the person which adapter is plugged into their Control Unit"
+  ],
+  "evidence_for": [
+    "checks/round-0/screenshot.png"
+  ],
+  "evidence_against": [],
+  "resolution": "Not asked (person delegated decisions); the app supports both: Bluetooth (AppConnect) and USB/serial cable at 19200 baud, plus a demo mode. Evidence: build check round 0 (checks/round-0/screenshot.png)."
+}

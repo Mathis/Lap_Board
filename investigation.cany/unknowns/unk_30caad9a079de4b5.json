@@ -1,0 +1,14 @@
+{
+  "id": "unk_30caad9a079de4b5",
+  "revision": 1,
+  "question": "Does the person's Control Unit report start-light value 0 (or 7) while racing and another value from pressing Stop until the cars drive again? The app pauses its clocks and takes stops out of lap times based on this.",
+  "severity": "medium",
+  "domain": "hardware",
+  "status": "open",
+  "probes": [
+    "On the real track press Stop for 20 s, restart, and check that the red 'track stopped' banner appears and disappears and that the lap time of the interrupted lap does not include the stop",
+    "Save the log on the Data page with status messages shown and read the start value"
+  ],
+  "evidence_for": [],
+  "evidence_against": []
+}

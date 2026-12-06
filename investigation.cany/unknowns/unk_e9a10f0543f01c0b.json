@@ -1,0 +1,14 @@
+{
+  "id": "unk_e9a10f0543f01c0b",
+  "revision": 1,
+  "question": "Does the person's Control Unit report its pace car (safety car) as controller 8 in the lap messages, so the app can hide it and show the safety car banner?",
+  "severity": "low",
+  "domain": "hardware",
+  "status": "open",
+  "probes": [
+    "Person sends out the pace car on the real track and checks the Data page for messages from car 8",
+    "Check that the pace car no longer appears on the session screen and the small yellow banner shows"
+  ],
+  "evidence_for": [],
+  "evidence_against": []
+}

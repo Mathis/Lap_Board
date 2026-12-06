@@ -1,0 +1,14 @@
+{
+  "id": "unk_2a11dcc67abd2809",
+  "revision": 1,
+  "question": "Can phones in the person's Wi-Fi reach the website (Windows firewall, network set to \"private\", router client isolation)?",
+  "severity": "medium",
+  "domain": "network",
+  "status": "open",
+  "probes": [
+    "Person switches the website on, allows Lap Board in the Windows firewall prompt, and scans the QR code with a phone in the same Wi-Fi",
+    "If it fails: check the network is 'private' in Windows and that a guest Wi-Fi isn't used"
+  ],
+  "evidence_for": [],
+  "evidence_against": []
+}

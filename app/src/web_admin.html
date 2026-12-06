@@ -1,0 +1,199 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101218">
+<title>Lap Board – Admin</title>
+<style>
+  :root { --bg:#101218; --panel:#181b24; --row:#1e222d; --text:#e8ecf4; --dim:#8c94a6; --gold:#ffc400; --good:#46d278; --bad:#eb4646; --blue:#4696ff; --purple:#be6eff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:linear-gradient(180deg,#2a2210,#14171f); padding:10px 14px; border-bottom:2px solid #5a4a14; display:flex; align-items:center; gap:10px; }
+  header b { font-size:17px; } header .t { font-size:13px; color:var(--dim); }
+  header a { margin-left:auto; color:var(--gold); text-decoration:none; font-size:14px; }
+  main { padding:10px; max-width:760px; margin:0 auto; }
+  details.card { background:var(--panel); border:1px solid #262b39; border-radius:12px; margin-bottom:10px; }
+  details.card > summary { list-style:none; padding:13px 14px; font-weight:700; font-size:16px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  details.card > summary::after { content:"▾"; margin-left:auto; color:var(--dim); }
+  details.card[open] > summary::after { content:"▴"; }
+  .body { padding:0 14px 14px; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  label { color:var(--dim); font-size:14px; }
+  input, select { background:#232836; color:var(--text); border:1px solid #3a4050; border-radius:8px; padding:9px; font-size:16px; }
+  input[type=number] { width:86px; } input[type=text] { flex:1; min-width:120px; }
+  input[type=checkbox] { width:22px; height:22px; accent-color:var(--gold); }
+  input[type=color] { width:46px; height:40px; padding:2px; }
+  button { background:#2c3242; color:var(--text); border:none; border-radius:10px; padding:11px 14px; font-size:15px; font-weight:600; }
+  button.on { background:var(--gold); color:#221a00; }
+  button.go { background:#1e6b3c; } button.red { background:#7a2626; } button.blue { background:#1d4a85; }
+  button:disabled { opacity:.4; }
+  .seg { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; }
+  .n { display:inline-flex; width:24px; height:24px; border-radius:6px; align-items:center; justify-content:center; color:#000; font-weight:800; font-size:13px; }
+  .list div.item { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #262b39; }
+  .muted { color:var(--dim); font-size:13px; }
+  .pen { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:6px; }
+  .pen button { text-align:left; } .pen button small { display:block; color:var(--dim); font-weight:400; font-size:12px; }
+  .pen button.on small { color:#4a3a00; }
+  table { width:100%; border-collapse:collapse; } td { padding:5px 3px; vertical-align:middle; }
+  td select { width:100%; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#1e6b3c; color:#fff; padding:10px 16px; border-radius:10px; font-weight:600; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.show { opacity:1; } .toast.err { background:#7a2626; }
+  #login { max-width:360px; margin:60px auto; text-align:center; }
+  #login input { font-size:30px; letter-spacing:10px; text-align:center; width:200px; margin:14px 0; }
+  .hidden { display:none; }
+  .slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px; }
+  .slot { display:flex; flex-direction:column; gap:4px; padding:8px; text-align:left; position:relative; }
+  .slot.sel { outline:2px solid var(--gold); }
+  .slot .empty { height:46px; border:1px dashed #444; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#666; }
+  .slot b, .car b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .slot small, .car small { color:var(--dim); font-weight:400; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cars { display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:8px; margin-top:6px; }
+  .car { display:flex; flex-direction:column; gap:3px; padding:6px; text-align:left; position:relative; }
+  .car.on, .slot.on { outline:2px solid var(--gold); background:#3a3320; color:var(--text); }
+  .badge { position:absolute; top:10px; left:10px; }
+  .tblock { background:var(--row); border-radius:10px; padding:10px; margin-bottom:8px; }
+  .tune { display:grid; grid-template-columns:110px 1fr 28px; align-items:center; gap:8px; margin:4px 0; }
+  .tune input { width:100%; height:28px; }
+  .tune b { text-align:right; font-family:ui-monospace,Consolas,monospace; }
+  .log div { font-size:13px; color:var(--dim); padding:3px 0; }
+</style>
+</head>
+<body>
+<header><span style="font-size:22px">⚙</span><div><b>{{Admin}}</b><div class="t" id="title">–</div></div><a href="/">{{← Live page}}</a></header>
+<main>
+  <div id="login" class="card">
+    <div style="font-size:40px">🔒</div>
+    <h2>{{Admin}}</h2>
+    <div class="muted">{{Enter the PIN shown in the app (Web window).}}</div>
+    <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <div><button class="on" onclick="login()">{{Sign in}}</button></div>
+    <div class="muted" id="loginerr" style="color:var(--bad);margin-top:10px"></div>
+  </div>
+  <div id="panel" class="hidden"></div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const T = { session:"{{SESSION}}", mode:"{{SESSION TYPE}}", training:"{{Training}}", race:"{{Race}}", timed:"{{Timed}}", endurance:"{{Endurance}}", knockout:"{{Knockout}}", pursuit:"{{Pursuit}}",
+  laps:"{{Race length}}", mins:"{{Race time}}", stops:"{{Pit stops}}", every:"{{Last car out every}}", apply:"{{Apply}}",
+  newSession:"{{⟲ New session (clear all times)}}", endRace:"{{🏁 End race now}}", lights:"{{⚑ Start lights}}", pace:"{{Pace car / ESC}}",
+  demoOn:"{{▶ Demo}}", demoOff:"{{Disconnect}}", sure:"{{Are you sure?}}",
+  penalties:"{{PENALTIES}}", pickDriver:"{{Pick a driver, then a penalty, then confirm.}}", reason:"{{Reason (optional)}}", confirm:"{{✔ Confirm}}", undo:"{{Undo}}", noPen:"{{No penalties yet.}}",
+  weather:"{{WEATHER}}", dynamic:"{{Dynamic weather (rain starts at random)}}", chance:"{{How often it rains}}", rainMin:"{{Rain lasts about}}",
+  slickWet:"{{Slicks in the rain}}", rainWet:"{{Rain tyres in the rain}}", rainDry:"{{Rain tyres when dry}}", rainNow:"{{☔ Rain now}}", dryNow:"{{☀ Dry now}}", raining:"{{☔ Raining}}", dry:"{{☀ Dry}}",
+  tyres:"{{TYRE SETTINGS}}", wearOut:"{{Tyres wear out}}", wear:"{{Wear speed}}", box:"{{Time in the box}}", inPits:"{{New tyres when a car stops in the pit lane}}", slow:"{{Worn tyres slow the car down}}",
+  slicks:"{{🔧 Slicks}}", rainT:"{{☔ Rain tyres}}",
+  drivers:"{{DRIVERS}}", cars:"{{CARS}}", nameDriver:"{{Name of the driver}}", nameCar:"{{Name of the car}}", add:"{{+ Add}}", who:"{{WHO DRIVES WHAT}}", none:"{{– none –}}",
+  scOut:"{{⚠ Safety car out}}", scIn:"{{🏁 Safety car in – race on}}", scSpeed:"{{Power for everyone}}", ownColor:"{{Colour of this driver on the session screen}}", carColor:"{{Use the car colour again}}", tuning:"{{Car tuning}}", assign:"{{Assign}}", forCtl:"{{CONTROLLER}}", assignHint:"{{Tap a controller above, then a driver or a car. A car or driver can only be on one controller.}}", tuneHint:"{{Tuning is saved with the car on that controller.}}", beginner:"{{Beginner}}", club:"{{Club}}", pro:"{{Pro}}", full:"{{Full}}", speed:"{{Engine power}}", brake:"{{Brake}}", fuel:"{{Fuel tank}}",
+  track:"{{Tracks}}", noTrack:"{{No track}}", log:"{{MESSAGES}}", saved:"{{Done}}", wrongPin:"{{Wrong PIN}}", lost:"{{No connection to the app}}", noCars:"{{Waiting for cars…}}" };
+let pin = sessionStorage.getItem('lapboard-pin') || '', st = null, penCar = null, penIdx = null, openNow = {}, asgSlot = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t, err){ const e=$('toast'); e.textContent=t; e.className='toast show'+(err?' err':''); setTimeout(()=>e.className='toast', 1500); }
+async function api(path, body){ const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({pin}, body||{}))}); if (r.status===403) throw 'pin'; return r.json(); }
+async function login(){ pin = $('pin').value.trim(); try { st = await api('/api/admin/state'); sessionStorage.setItem('lapboard-pin', pin); $('login').classList.add('hidden'); $('panel').classList.remove('hidden'); render(); } catch(e){ $('loginerr').textContent = e==='pin' ? T.wrongPin : T.lost; } }
+async function act(action, extra){ try { await api('/api/admin/do', Object.assign({action}, extra||{})); toast('✔ '+T.saved); setTimeout(refresh, 350); } catch(e){ toast(e==='pin'?T.wrongPin:T.lost, true); } }
+async function refresh(){ if(!pin) return; try { const s = await api('/api/admin/state'); st = s; const a = document.activeElement; if (!a || !['INPUT','SELECT'].includes(a.tagName)) render(); else $('title').textContent = st.title; } catch(e){ if(e==='pin'){ sessionStorage.removeItem('lapboard-pin'); location.reload(); } } }
+function keepOpen(){ document.querySelectorAll('details.card').forEach(d=>openNow[d.id]=d.open); }
+function card(id, title, html, open){ const o = location.hash==='#all' || ((id in openNow) ? openNow[id] : open); return `<details class="card" id="${id}" ${o?'open':''} ontoggle="openNow['${id}']=this.open"><summary>${title}</summary><div class="body">${html}</div></details>`; }
+function val(id){ const e=$(id); return e ? (e.type==='checkbox' ? e.checked : e.value) : null; }
+
+function render(){
+  if(!st) return; keepOpen();
+  $('title').textContent = st.title + '  ·  ' + st.conn;
+  const modes = ['training','race','timed','endurance','knockout','pursuit'];
+  const sel = st.mode;
+  let s = `<div class="seg">${modes.map(m=>`<button class="${m===sel?'on':''}" onclick="act('set_mode',{mode:'${m}'})">${esc(T[m])}</button>`).join('')}</div>
+    <div class="row">
+      ${sel==='race'?`<label>${esc(T.laps)}</label><input type="number" id="m-laps" min="1" max="999" value="${st.race_laps}">`:''}
+      ${sel==='timed'?`<label>${esc(T.mins)}</label><input type="number" id="m-mins" min="1" max="180" value="${st.mins}"> min`:''}
+      ${sel==='endurance'?`<label>${esc(T.mins)}</label><input type="number" id="m-emins" min="5" max="600" value="${st.endur_mins}"> min <label>${esc(T.stops)}</label><input type="number" id="m-stops" min="0" max="20" value="${st.stops}">`:''}
+      ${sel==='knockout'?`<label>${esc(T.every)}</label><input type="number" id="m-every" min="1" max="50" value="${st.every}">`:''}
+      ${sel==='pursuit'?`<label>${esc(T.laps)}</label><input type="number" id="m-plaps" min="0" max="999" value="${st.pursuit_laps}">`:''}
+      ${sel!=='training'?`<button class="blue" onclick="act('set_mode',{mode:'${sel}',laps:val('m-laps'),mins:val('m-mins'),endur_mins:val('m-emins'),stops:val('m-stops'),every:val('m-every'),pursuit_laps:val('m-plaps')})">${esc(T.apply)}</button>`:''}
+    </div>
+    <div class="row"><button onclick="if(confirm(T.sure)) act('new_session')">${esc(T.newSession)}</button>
+      ${sel!=='training' && !st.over ? `<button class="red" onclick="if(confirm(T.sure)) act('end_race')">${esc(T.endRace)}</button>`:''}</div>
+    <div class="row"><button ${st.online?'':'disabled'} onclick="act('start_lights')">${esc(T.lights)}</button>
+      <button ${st.online?'':'disabled'} onclick="act('pace_car')">${esc(T.pace)}</button>
+      ${st.demo ? `<button onclick="act('demo',{on:false})">${esc(T.demoOff)}</button>` : `<button onclick="act('demo',{on:true})">${esc(T.demoOn)}</button>`}</div>
+    <div class="row">${st.safety_car ? `<button class="go" onclick="act('safety_car',{on:false})">${esc(T.scIn)}</button>` : `<button style="background:#e6aa00;color:#000" onclick="act('safety_car',{on:true})">${esc(T.scOut)}</button>`}
+      <label>${esc(T.scSpeed)}</label><input type="number" min="0" max="15" value="${st.sc_speed}" onchange="act('safety_car',{speed:Number(this.value)})"></div>
+    <div class="row"><label>🗺 ${esc(T.track)}</label><select onchange="act('track',{id:this.value?Number(this.value):null})">
+      <option value="">${esc(T.noTrack)}</option>${st.tracks.map(t=>`<option value="${t.id}" ${t.id===st.active_track?'selected':''}>${esc(t.name)} (${t.length.toFixed(1)} m)</option>`).join('')}</select></div>`;
+  // penalties
+  const cars = st.on_track || [];
+  let p = cars.length ? `<div class="muted">${esc(T.pickDriver)}</div><div class="seg" style="margin:8px 0">${cars.map(c=>`<button class="${penCar===c.num?'on':''}" onclick="penCar=${c.num};render()"><span class="chip"><span class="n" style="background:${c.color}">${c.num}</span>${esc(c.driver)}</span></button>`).join('')}</div>
+    <div class="pen">${st.catalog.map((x,k)=>`<button class="${penIdx===k?'on':''}" ${penCar?'':'disabled'} onclick="penIdx=${k};render()">${esc(x.name)}<small>${esc(x.effect)}</small></button>`).join('')}</div>
+    <div class="row"><input type="text" id="p-reason" placeholder="${esc(T.reason)}">
+      <button class="go" ${penCar && penIdx!==null?'':'disabled'} onclick="act('penalty',{num:penCar,idx:penIdx,reason:val('p-reason')});penIdx=null">${esc(T.confirm)}</button></div>`
+    : `<div class="muted">${esc(T.noCars)}</div>`;
+  p += `<div class="list" style="margin-top:8px">${st.given.length ? st.given.map(g=>`<div class="item"><span style="flex:1;${g.undone?'text-decoration:line-through;color:#777':''}">${esc(g.text)}</span>${g.undone?'':`<button onclick="act('undo_penalty',{k:${g.k}})">${esc(T.undo)}</button>`}</div>`).join('') : `<div class="muted">${esc(T.noPen)}</div>`}</div>`;
+  // weather
+  const w = st.weather;
+  const wnum = (k,lab,min,max,suf) => `<div class="row"><label style="flex:1">${esc(lab)}</label><input type="number" min="${min}" max="${max}" value="${w[k]}" onchange="act('weather',{${k}:Number(this.value)})"> ${suf}</div>`;
+  let we = `<div class="row"><input type="checkbox" ${w.enabled?'checked':''} onchange="act('weather',{enabled:this.checked})"><label>${esc(T.dynamic)}</label></div>
+    <div class="row"><b>${w.raining?esc(T.raining):esc(T.dry)}</b>${w.raining?`<button onclick="act('rain',{on:false})">${esc(T.dryNow)}</button>`:`<button class="blue" onclick="act('rain',{on:true})">${esc(T.rainNow)}</button>`}</div>
+    ${wnum('chance',T.chance,0,100,'%')}${wnum('rain_min',T.rainMin,1,20,'min')}${wnum('slick_wet',T.slickWet,10,100,'%')}${wnum('rain_wet',T.rainWet,10,100,'%')}${wnum('rain_dry',T.rainDry,10,100,'%')}`;
+  // tyres
+  const ty = st.tyres;
+  let tyh = `<div class="row"><input type="checkbox" ${ty.enabled?'checked':''} onchange="act('tyres',{enabled:this.checked})"><label>${esc(T.wearOut)}</label></div>
+    <div class="row"><label style="flex:1">${esc(T.wear)}</label><input type="number" min="0" max="300" step="5" value="${ty.wear_pct}" onchange="act('tyres',{wear_pct:Number(this.value)})"> %</div>
+    <div class="row"><input type="checkbox" ${ty.change_in_pits?'checked':''} onchange="act('tyres',{change_in_pits:this.checked})"><label>${esc(T.inPits)}</label></div>
+    <div class="row"><label style="flex:1">${esc(T.box)}</label><input type="number" min="0" max="15" value="${ty.change_secs}" onchange="act('tyres',{change_secs:Number(this.value)})"> s</div>
+    <div class="row"><input type="checkbox" ${ty.slow_car?'checked':''} onchange="act('tyres',{slow_car:this.checked})"><label>${esc(T.slow)}</label></div>
+    <div class="list">${cars.map(c=>`<div class="item"><span class="n" style="background:${c.color}">${c.num}</span><span style="flex:1">${esc(c.driver)} · ${Math.round(c.tyre)} %</span>
+      <button onclick="act('change_tyres',{num:${c.num},kind:'slick'})">${esc(T.slicks)}</button><button class="blue" onclick="act('change_tyres',{num:${c.num},kind:'rain'})">${esc(T.rainT)}</button></div>`).join('')}</div>`;
+  // drivers & cars
+  const dOpt = (cur) => `<option value="">${esc(T.none)}</option>` + st.drivers.map((d,k)=>`<option value="${k}" ${cur===k?'selected':''}>${esc(d)}</option>`).join('');
+  const cOpt = (cur) => `<option value="">${esc(T.none)}</option>` + st.cars.map((c,k)=>`<option value="${k}" ${cur===k?'selected':''}>${esc(c.name)}</option>`).join('');
+  let dc = `<div class="head muted" style="font-weight:700">${esc(T.who)}</div><table>${st.slots.map((s,i)=>`<tr><td><span class="n" style="background:#ddd">${i+1}</span></td>
+      <td><select onchange="act('assign',{slot:${i},driver:this.value===''?null:Number(this.value)})">${dOpt(s.driver)}</select></td>
+      <td><select onchange="act('assign',{slot:${i},car:this.value===''?null:Number(this.value)})">${cOpt(s.car)}</select></td></tr>`).join('')}</table>
+    <div class="muted" style="font-weight:700;margin-top:14px">${esc(T.drivers)}</div>
+    <div class="list">${st.drivers.map((d,k)=>`<div class="item"><input type="color" title="${esc(T.ownColor)}" value="${(st.driver_colors&&st.driver_colors[k])||'#888888'}" onchange="act('driver_color',{idx:${k},color:this.value})">${(st.driver_colors&&st.driver_colors[k])?`<button onclick="act('driver_color',{idx:${k},color:null})" title="${esc(T.carColor)}">✖</button>`:''}<input type="text" value="${esc(d)}" onchange="act('rename_driver',{idx:${k},name:this.value})"><button class="red" onclick="if(confirm(T.sure)) act('remove_driver',{idx:${k}})">🗑</button></div>`).join('')}</div>
+    <div class="row"><input type="text" id="n-driver" placeholder="${esc(T.nameDriver)}"><button class="go" onclick="act('add_driver',{name:val('n-driver')})">${esc(T.add)}</button></div>
+    <div class="muted" style="font-weight:700;margin-top:14px">${esc(T.cars)}</div>
+    <div class="list">${st.cars.map((c,k)=>`<div class="item"><span class="n" style="background:${c.color}"></span><span style="flex:1">${esc(c.name)}</span><button class="red" onclick="if(confirm(T.sure)) act('remove_car',{idx:${k}})">🗑</button></div>`).join('')}</div>
+    <div class="row"><input type="color" id="n-color" value="#3c82f0"><input type="text" id="n-car" placeholder="${esc(T.nameCar)}"><button class="go" onclick="act('add_car',{name:val('n-car'),color:val('n-color')})">${esc(T.add)}</button></div>`;
+  // assign: pick a controller, then tap a car picture or a driver
+  const carImg = (c, h) => c.photo
+    ? `<img src="/photo/${encodeURIComponent(c.photo)}" style="width:100%;height:${h}px;object-fit:cover;border-radius:8px;display:block">`
+    : `<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet" style="width:100%;height:${h}px;display:block;background:#232836;border-radius:8px"><rect x="30" y="14" width="38" height="14" rx="5" fill="${c.color}" opacity=".7"/><rect x="12" y="24" width="76" height="17" rx="8" fill="${c.color}"/><circle cx="30" cy="43" r="7" fill="#111"/><circle cx="70" cy="43" r="7" fill="#111"/><circle cx="30" cy="43" r="3" fill="#999"/><circle cx="70" cy="43" r="3" fill="#999"/></svg>`;
+  const slotOf = (key, k) => st.slots.findIndex(x => x[key] === k);
+  let as = `<div class="slots">${st.slots.map((x,i)=>{ const c = x.car!=null ? st.cars[x.car] : null; const d = x.driver!=null ? st.drivers[x.driver] : null;
+      return `<button class="slot ${i===asgSlot?'sel':''}" onclick="asgSlot=${i};render()"><span class="n" style="background:#ddd">${i+1}</span>${c?carImg(c,46):`<div class="empty">–</div>`}<b>${esc(d||T.none)}</b><small>${esc(c?c.name:T.none)}</small></button>`; }).join('')}</div>
+    <div class="row"><b style="flex:1">${esc(T.forCtl)} ${asgSlot+1}</b>
+      ${st.slots[asgSlot].driver!=null?`<button onclick="act('assign',{slot:asgSlot,driver:null})">✖ 👤</button>`:''}
+      ${st.slots[asgSlot].car!=null?`<button onclick="act('assign',{slot:asgSlot,car:null})">✖ 🚗</button>`:''}</div>
+    <div class="muted" style="font-weight:700">${esc(T.drivers)}</div>
+    <div class="seg" style="margin:6px 0 12px">${st.drivers.map((d,k)=>{ const on = slotOf('driver', k); const col = (st.driver_colors&&st.driver_colors[k])||'#555';
+      return `<button class="${on===asgSlot?'on':''}" onclick="act('assign',{slot:asgSlot,driver:${k}})"><span class="chip"><span class="n" style="background:${col}">${on>=0?on+1:''}</span>${esc(d)}</span></button>`; }).join('')}</div>
+    <div class="muted" style="font-weight:700">${esc(T.cars)}</div>
+    <div class="cars">${st.cars.map((c,k)=>{ const on = slotOf('car', k);
+      return `<button class="car ${on===asgSlot?'on':''}" onclick="act('assign',{slot:asgSlot,car:${k}})">${carImg(c,64)}${on>=0?`<span class="n badge" style="background:#ddd">${on+1}</span>`:''}<b>${esc(c.name)}</b><small>${esc([c.brand,c.owner].filter(Boolean).join(' · '))}</small></button>`; }).join('')}</div>
+    <div class="muted" style="margin-top:8px">${esc(T.assignHint)}</div>`;
+  // tuning: three sliders for every controller, plus quick presets
+  const PRE = { beginner:[6,12,15], club:[11,13,12], pro:[15,15,10], full:[15,15,15] };
+  const sl = (i,k,v,col) => `<div class="tune"><label>${esc(T[k])}</label><input type="range" min="0" max="15" value="${v}" style="accent-color:${col}" oninput="this.nextElementSibling.textContent=this.value" onchange="act('tune',{slot:${i},${k}:Number(this.value)})"><b>${v}</b></div>`;
+  let tu = `<div class="muted" style="margin-bottom:8px">${esc(T.tuneHint)}</div>` + st.slots.map((x,i)=>{ const c = x.car!=null ? st.cars[x.car] : null; const d = x.driver!=null ? st.drivers[x.driver] : null;
+      return `<div class="tblock"><div class="row" style="margin:0 0 6px"><span class="n" style="background:#ddd">${i+1}</span><b>${esc(d||T.none)}</b><span class="muted">${esc(c?c.name:'')}</span></div>
+        ${sl(i,'speed',x.speed,'#eb503c')}${sl(i,'brake',x.brake,'#4696ff')}${sl(i,'fuel',x.fuel,'#ffaa28')}
+        <div class="seg" style="margin-top:6px">${Object.entries(PRE).map(([n,v])=>`<button onclick="act('tune',{slot:${i},speed:${v[0]},brake:${v[1]},fuel:${v[2]}})">${esc(T[n])}</button>`).join('')}</div></div>`; }).join('');
+  $('panel').innerHTML =
+    card('c-session', '🏁 '+esc(T.session), s, true) +
+    card('c-pen', '⚖ '+esc(T.penalties), p, true) +
+    card('c-weather', '☔ '+esc(T.weather), we, false) +
+    card('c-tyres', '◎ '+esc(T.tyres), tyh, false) +
+    card('c-assign', '🔌 '+esc(T.assign), as, false) +
+    card('c-drivers', '👤 '+esc(T.drivers)+' & '+esc(T.cars), dc, false) +
+    card('c-tune', '🔧 '+esc(T.tuning), tu, false) +
+    card('c-log', '📡 '+esc(T.log), `<div class="log">${st.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`, false);
+}
+if (pin) { $('pin').value = pin; login(); }
+$('pin').addEventListener('keydown', e => { if (e.key==='Enter') login(); });
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

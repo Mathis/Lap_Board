@@ -1,0 +1,17 @@
+{
+  "id": "unk_066d5509d37683aa",
+  "revision": 2,
+  "question": "For the J tuning command (speed/brake/fuel, values 0–15), does 15 mean full engine power, strongest brake and biggest tank, and how do the values map to the Control Unit's own levels?",
+  "severity": "medium",
+  "domain": "hardware",
+  "status": "open",
+  "probes": [
+    "Person sets a car to engine power 5 and then 15 on the Tuning page and tells which is faster",
+    "Compare with the Control Unit's own menu levels"
+  ],
+  "evidence_for": [
+    "carreralib cu.py setword/setspeed/setbrake/setfuel, read 2026-11-04"
+  ],
+  "evidence_against": [],
+  "resolution": "Still open. carreralib (cu.py setword) only enforces 0..15 and sends with repeat 2; it does not say which end is 'full'. The app assumes higher = more (default 15/15/15) and labels it that way; the person should confirm with the real track."
+}
